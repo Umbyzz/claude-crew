@@ -5,7 +5,7 @@ import type { CrewKnock, CrewMessage, CrewSnapshot, CrewTask, CrewVote } from '.
 
 const PANE = 'crew'
 // Kept in step with plugin.json and server/relay.py by scripts/release.ps1.
-const VERSION = '1.28.2'
+const VERSION = '1.28.3'
 const LATEST_URL = 'https://raw.githubusercontent.com/Umbyzz/claude-crew/main/.claude-plugin/plugin.json'
 const UPDATE_COMMANDS =
   'claude plugin marketplace update claude-crew\nclaude plugin update crew@claude-crew\n# then restart Claude'
@@ -5033,17 +5033,14 @@ export const register: Register = (on, options) => {
             >
               {/* -- which project (switching is just for you), who leads it, who's here, who can see it */}
               <Box flexDirection="row">
-                {/* The names alone: an option whose label changes while the list is open (new messages, who's here)
-                    makes the desktop app scroll the list back to the selected project. Projects below has the counts. */}
-                {Select && (
-                  <Select
-                    key="project"
-                    label="Working on "
-                    value={projectName}
-                    options={projectNames.map(n => ({ value: n, label: n }))}
-                    onSelect={(v: string) => switchProjectPress($, v)}
-                  />
-                )}
+                {/* No dropdown here: the desktop app scrolls an open one back to its chosen line whenever the pane
+                    redraws (every check-in), so a long list of projects couldn't be scrolled. Switch opens Projects
+                    right below, a list in the pane itself, where each project has its own Switch button. */}
+                <Text>
+                  Working on <Text bold>{projectName}</Text>
+                  {'  '}
+                </Text>
+                <Button key="project-switch" label={section === 'projects' ? 'Switch ▴' : 'Switch ▾'} dimColor onPress={() => toggleSection($, 'projects')} />
                 <Button key="projects-refresh" label="↻" dimColor onPress={() => refreshProjectsPress($)} />
               </Box>
               <Text dimColor>

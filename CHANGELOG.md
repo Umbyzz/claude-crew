@@ -2,6 +2,9 @@
 
 What changed in each version of crew, newest first. The [README](README.md) has what crew does and how to set it up.
 
+## 1.28.3
+- **Switching projects no longer jumps back to the top.** The desktop app scrolls an open dropdown back to its chosen line whenever `/crew` redraws, which it does at every check-in, so 1.28.2's quieter list still jumped. **Working on** in the Project tab is now your project's name with **Switch ▾** beside it, which opens **Projects** right below: a list in the pane itself, each project with its news, who's there and its own **Switch** button.
+
 ## 1.28.2
 - **The project picker holds still while you scroll it.** In `/crew`'s Project tab, the **Working on** list jumped back to the top every few seconds, so projects further down couldn't be picked: each check-in changed the counts in its lines (new messages, open tasks, who's there), and the desktop app scrolled the open list back to the selected project. It now lists the projects by name; the counts are in **Projects** below, each with its **Switch** button.
 

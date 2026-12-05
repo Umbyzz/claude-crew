@@ -2888,14 +2888,15 @@ test('the move question says "Use this chat", and warns when this PC already has
   await settle()
   const ui = await $.ui.mount({ plugin: 'crew', surface: 'desktop', ...PANE })
   await ui.press({ key: 'tab-docs' })
-  await ui.select({ key: 'project', value: 'Horror' })
+  await ui.press({ key: 'project-switch' })
+  await ui.press({ key: 'proj-open-Horror' })
   await settle()
   expect(await ui.find({ text: /Wait!! You already have a chat for Horror \(last used Oct 20, \d\d:\d\d\)/ } as any)).toBeDefined()
   expect((await ui.find({ key: 'move-here' }))?.text).toContain('Use this chat')
   await ui.press({ key: 'move-cancel' })
   // that chat has moved on to another project since: no warning
   kept.set(`project:http://relay.test:7777:${other}`, 'main')
-  await ui.select({ key: 'project', value: 'Horror' })
+  await ui.press({ key: 'proj-open-Horror' })
   await settle()
   expect(await ui.find({ text: /Open "Horror" in a new chat\?/ } as any)).toBeDefined()
   expect(await ui.find({ text: /Wait!!/ } as any)).toBeUndefined()
@@ -2930,27 +2931,25 @@ test('the project list names who is where, with you as "this chat" or "another c
   expect(String(listed.result)).toContain('Some projects are members-only: ask a member to add you.')
 })
 
-test('the project picker lists projects by name alone, so it holds still while open as news comes in', { options: OPTIONS }, async ($, on) => {
+test('switching projects is a list in the pane, not a dropdown that scrolls back to the top on every check-in', { options: OPTIONS }, async ($, on) => {
   keptStore(on)
-  let unread = 3
-  on('http.fetch', async () => {
-    const projects = [
-      { name: 'main', leader: 'alice', openTasks: 1, docs: 0, here: ['alice', 'bob'] },
-      { name: 'lava', leader: 'alice', openTasks: 2, docs: 0, here: ['bob'], unread },
-    ]
-    return { value: { status: 200, ok: true, headers: {}, text: JSON.stringify({ ...POLL, projects }) } }
-  })
+  const projects = [
+    { name: 'main', leader: 'alice', openTasks: 1, docs: 0, here: ['alice', 'bob'] },
+    { name: 'lava', leader: 'alice', openTasks: 2, docs: 0, here: ['bob'], unread: 3 },
+  ]
+  on('http.fetch', async () => ({ value: { status: 200, ok: true, headers: {}, text: JSON.stringify({ ...POLL, projects }) } }))
   await $.tool.call({ tool: 'mcp__crew__crew_status' } as any)
   const ui = await $.ui.mount({ plugin: 'crew', surface: 'desktop', ...PANE })
   await ui.press({ key: 'tab-docs' })
-  const before = (await ui.find({ key: 'project' }))?.props.options
-  expect(before).toEqual([{ value: 'main', label: 'main' }, { value: 'lava', label: 'lava' }])
-  unread = 9
-  await $.tool.call({ tool: 'mcp__crew__crew_status' } as any) // a check-in: more news in lava
-  await settle()
-  expect((await ui.find({ key: 'project' }))?.props.options).toEqual(before) // nothing for the open list to jump at
-  await ui.press({ key: 'section-projects' })
-  expect(await ui.find({ text: /lava.*9 new/ } as any)).toBeDefined() // the counts are in Projects
+  expect(await ui.find({ text: /Working on main/ } as any)).toBeDefined()
+  expect(await ui.find({ key: 'project' })).toBeUndefined() // no dropdown: the desktop app scrolls an open one back on each redraw
+  expect((await ui.find({ key: 'project-switch' }))?.props.label).toBe('Switch ▾')
+  await ui.press({ key: 'project-switch' })
+  expect(await ui.find({ text: /lava.*3 new/ } as any)).toBeDefined() // right below: every project, with its news
+  expect(await ui.find({ key: 'proj-open-lava' })).toBeDefined()
+  expect((await ui.find({ key: 'project-switch' }))?.props.label).toBe('Switch ▴')
+  await ui.press({ key: 'project-switch' })
+  expect(await ui.find({ key: 'proj-open-lava' })).toBeUndefined() // folded away again
   await ui.unmount()
 })
 
