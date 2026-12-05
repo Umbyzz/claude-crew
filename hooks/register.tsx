@@ -5,7 +5,7 @@ import type { CrewKnock, CrewMessage, CrewSnapshot, CrewTask, CrewVote } from '.
 
 const PANE = 'crew'
 // Kept in step with plugin.json and server/relay.py by scripts/release.ps1.
-const VERSION = '1.28.1'
+const VERSION = '1.28.2'
 const LATEST_URL = 'https://raw.githubusercontent.com/Umbyzz/claude-crew/main/.claude-plugin/plugin.json'
 const UPDATE_COMMANDS =
   'claude plugin marketplace update claude-crew\nclaude plugin update crew@claude-crew\n# then restart Claude'
@@ -5033,21 +5033,14 @@ export const register: Register = (on, options) => {
             >
               {/* -- which project (switching is just for you), who leads it, who's here, who can see it */}
               <Box flexDirection="row">
+                {/* The names alone: an option whose label changes while the list is open (new messages, who's here)
+                    makes the desktop app scroll the list back to the selected project. Projects below has the counts. */}
                 {Select && (
                   <Select
                     key="project"
                     label="Working on "
                     value={projectName}
-                    options={projectNames.map(n => {
-                      const p = (s.projects ?? []).find(x => x.name === n)
-                      const who = whoIn(n, p?.here ?? [])
-                      const bits = [
-                        who.length ? who.join(', ') : '',
-                        p?.unread && n !== projectName ? `${p.unread} new` : '',
-                        p?.openTasks ? `${p.openTasks} open task${p.openTasks === 1 ? '' : 's'}` : '',
-                      ].filter(Boolean)
-                      return { value: n, label: bits.length ? `${n} · ${bits.join(' · ')}` : n }
-                    })}
+                    options={projectNames.map(n => ({ value: n, label: n }))}
                     onSelect={(v: string) => switchProjectPress($, v)}
                   />
                 )}

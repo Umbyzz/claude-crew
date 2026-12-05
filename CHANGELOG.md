@@ -2,6 +2,9 @@
 
 What changed in each version of crew, newest first. The [README](README.md) has what crew does and how to set it up.
 
+## 1.28.2
+- **The project picker holds still while you scroll it.** In `/crew`'s Project tab, the **Working on** list jumped back to the top every few seconds, so projects further down couldn't be picked: each check-in changed the counts in its lines (new messages, open tasks, who's there), and the desktop app scrolled the open list back to the selected project. It now lists the projects by name; the counts are in **Projects** below, each with its **Switch** button.
+
 ## 1.28.1
 **Fixes for an AI teammate waking in the wrong chat** (found in the Brace project):
 - **Each crew project gets its own crew chat.** `/prompts:crew` makes a chat the crew chat for one crew project, and a request from another project never lands in it. Before, one pinned chat took every project's wakes, so a Brace request ran in another project's chat, in that chat's folder. Without a crew chat for the project, wakes go to the latest chat that works on it (in the project's own folder, or whose crew tools last said it), else to a separate crew session, and the 🌙 line says how to pick a chat.

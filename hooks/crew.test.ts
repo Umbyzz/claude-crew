@@ -2930,6 +2930,30 @@ test('the project list names who is where, with you as "this chat" or "another c
   expect(String(listed.result)).toContain('Some projects are members-only: ask a member to add you.')
 })
 
+test('the project picker lists projects by name alone, so it holds still while open as news comes in', { options: OPTIONS }, async ($, on) => {
+  keptStore(on)
+  let unread = 3
+  on('http.fetch', async () => {
+    const projects = [
+      { name: 'main', leader: 'alice', openTasks: 1, docs: 0, here: ['alice', 'bob'] },
+      { name: 'lava', leader: 'alice', openTasks: 2, docs: 0, here: ['bob'], unread },
+    ]
+    return { value: { status: 200, ok: true, headers: {}, text: JSON.stringify({ ...POLL, projects }) } }
+  })
+  await $.tool.call({ tool: 'mcp__crew__crew_status' } as any)
+  const ui = await $.ui.mount({ plugin: 'crew', surface: 'desktop', ...PANE })
+  await ui.press({ key: 'tab-docs' })
+  const before = (await ui.find({ key: 'project' }))?.props.options
+  expect(before).toEqual([{ value: 'main', label: 'main' }, { value: 'lava', label: 'lava' }])
+  unread = 9
+  await $.tool.call({ tool: 'mcp__crew__crew_status' } as any) // a check-in: more news in lava
+  await settle()
+  expect((await ui.find({ key: 'project' }))?.props.options).toEqual(before) // nothing for the open list to jump at
+  await ui.press({ key: 'section-projects' })
+  expect(await ui.find({ text: /lava.*9 new/ } as any)).toBeDefined() // the counts are in Projects
+  await ui.unmount()
+})
+
 test('a members-only project has "+ Add someone" right in its summary', { options: OPTIONS }, async ($, on) => {
   keptStore(on)
   const posts: { url: string; body: any }[] = []
